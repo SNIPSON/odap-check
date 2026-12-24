@@ -46,6 +46,11 @@ if (/^(?:a\/)?(?:[\w-][\w.-]*\/)*s\/[\w-]+\/exec$/.test(app)) {
   // 이미 홈 화면 앱으로 열었으면 안내를 숨긴다.
   var tip = document.getElementById('tip');
   tip.hidden = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  // 앱에서 고른 테마의 바탕색을 받아 아이폰 맨 위(시계)와 맨 아래 여백에도 칠한다.
+  addEventListener('message', function (e) {
+    var c = e.data && e.data.odapBg;
+    if (/\.googleusercontent\.com$/.test(e.origin) && /^rgb\(\d+, \d+, \d+\)$/.test(c)) document.documentElement.style.setProperty('--bg', c);
+  });
   document.getElementById('x').onclick = function () { tip.hidden = true; };
 } else document.getElementById('msg').hidden = false;
 </script>
