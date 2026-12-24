@@ -38,6 +38,9 @@ var q = new URLSearchParams(location.search), app = q.get('app') || '', key = (q
 if (/^(?:a\/)?(?:[\w-][\w.-]*\/)*s\/[\w-]+\/exec$/.test(app)) {
   var f = document.createElement('iframe');
   f.title = '오답 체크'; f.allow = 'clipboard-write'; f.referrerPolicy = 'no-referrer';
+  // 한 브라우저에 구글 계정이 여러 개면 구글이 '파일을 열 수 없음'을 띄울 때가 있다.
+  // 그래서 로그인 정보 없이 앱을 연다(크롬, 엣지에서만 쓰이고 다른 브라우저는 이 줄을 무시한다).
+  f.credentialless = true;
   f.src = 'https://script.google.com/' + app + '?home=1' + (key ? '&key=' + key : '');
   document.body.insertBefore(f, document.getElementById('tip'));
   // 이미 홈 화면 앱으로 열었으면 안내를 숨긴다.
