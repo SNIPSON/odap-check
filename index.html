@@ -87,8 +87,19 @@ function paint(l) {
   return true;
 }
 try { paint(JSON.parse(localStorage.getItem(slot))); } catch (e) {}
+// 홈 화면에 추가할 때 쓰이는 이름과 아이콘은 페이지마다 하나로 정해져 있다.
+// 그래서 학생용(index.html)과 선생님용(teacher.html)을 따로 두고, 역할에 맞는 페이지로 옮겨 준다.
+var ROLE = 'student', standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches, moving = false;
+function toRole(r) {
+  if (!/^(student|teacher)$/.test(r)) return;
+  try { localStorage.setItem(slot + '-role', r); } catch (e) {}
+  // 이미 홈 화면 앱으로 연 경우와, 코드를 직접 쳐서 들어온 경우에는 옮기지 않는다(코드를 또 치지 않게).
+  if (r === ROLE || !key || standalone || moving) return;
+  moving = true; location.replace((r === 'teacher' ? 'teacher.html' : './') + location.search);
+}
+try { toRole(localStorage.getItem(slot + '-role')); } catch (e) {}
 // 구글 Apps Script 주소가 아니면 띄우지 않는다.
-if (/^(?:a\/)?(?:[\w-][\w.-]*\/)*s\/[\w-]+\/exec$/.test(app)) {
+if (!moving && /^(?:a\/)?(?:[\w-][\w.-]*\/)*s\/[\w-]+\/exec$/.test(app)) {
   var f = document.createElement('iframe');
   f.title = '다곰'; f.allow = 'clipboard-write'; f.referrerPolicy = 'no-referrer';
   // 한 브라우저에 구글 계정이 여러 개면 구글이 '파일을 열 수 없음'을 띄울 때가 있다.
@@ -98,7 +109,7 @@ if (/^(?:a\/)?(?:[\w-][\w.-]*\/)*s\/[\w-]+\/exec$/.test(app)) {
   document.body.insertBefore(f, document.getElementById('tip'));
   // 이미 홈 화면 앱으로 열었으면 안내를 숨긴다.
   var tip = document.getElementById('tip');
-  tip.hidden = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  tip.hidden = standalone;
   // 앱에서 고른 테마의 바탕색을 받아 아이폰 맨 위(시계)와 맨 아래 여백에도 칠한다.
   var alive = false, last = '';
   // 앱이 아예 안 열리면(인터넷 끊김, 구글 오류 화면) 시작 화면이 오류를 가리지 않게 걷는다.
@@ -107,6 +118,8 @@ if (/^(?:a\/)?(?:[\w-][\w.-]*\/)*s\/[\w-]+\/exec$/.test(app)) {
   addEventListener('message', function (e) {
     if (!/\.googleusercontent\.com$/.test(e.origin) || !e.data) return;
     alive = true;
+    if (e.data.dagomRole) toRole(e.data.dagomRole);
+    if (moving) return;
     var c = e.data.odapBg, l = e.data.dagomLook;
     if (paint(l)) try { localStorage.setItem(slot, JSON.stringify({ c: l.c, m: l.m })); } catch (x) {}
     if (e.data.dagomReady) splashOff(e.data.dagomReady === 1);
@@ -115,7 +128,7 @@ if (/^(?:a\/)?(?:[\w-][\w.-]*\/)*s\/[\w-]+\/exec$/.test(app)) {
     if (spGone && last) root.style.setProperty('--bg', last);
   });
   document.getElementById('x').onclick = function () { tip.hidden = true; };
-} else { document.getElementById('sp').hidden = true; document.getElementById('msg').hidden = false; }
+} else if (!moving) { document.getElementById('sp').hidden = true; document.getElementById('msg').hidden = false; }
 </script>
 </body>
 </html>

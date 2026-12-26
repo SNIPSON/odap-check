@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>DagomT</title>
+<meta name="application-name" content="DagomT">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<!-- 아래 네 줄이 아이폰에서 '진짜 앱'처럼 보이게 하는 부분: 주소창 숨기기, 이름, 아이콘 -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DagomT">
+<link rel="apple-touch-icon" sizes="180x180" href="dagom-t-180.png">
+<link rel="icon" type="image/png" sizes="512x512" href="dagom-t-512.png">
+<link rel="icon" type="image/png" sizes="180x180" href="dagom-t-180.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17131a);--fg:light-dark(#1c1a20,#f4eef2);--sub:light-dark(#655d68,#b5a9b4);--omr:light-dark(#fdeef3,#2a1b24);--rose:light-dark(#c2185b,#ff7fae);--heart:light-dark(#ff5c8d,#ff7fae)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-color=red]{--rose:light-dark(#c62828,#ff8a80);--omr:light-dark(#fdeeed,#2c1a19);--bg:light-dark(#fff,#181313);--heart:light-dark(#f4453c,#ff7a70)}
+:root[data-color=orange]{--rose:light-dark(#b34700,#ffa45c);--omr:light-dark(#fff1e4,#2a1e14);--bg:light-dark(#fff,#171411);--heart:light-dark(#ff8a34,#ffa45c)}
+:root[data-color=green]{--rose:light-dark(#1f7044,#74d19b);--omr:light-dark(#eaf6ee,#17251c);--bg:light-dark(#fff,#111613);--heart:light-dark(#3dbb77,#74d19b)}
+:root[data-color=blue]{--rose:light-dark(#1a5fc0,#82b4ff);--omr:light-dark(#ebf3fe,#172131);--bg:light-dark(#fff,#11141a);--heart:light-dark(#4a94ff,#82b4ff)}
+:root[data-color=violet]{--rose:light-dark(#6a3cc4,#bb9cff);--omr:light-dark(#f3eefd,#211a30);--bg:light-dark(#fff,#141118);--heart:light-dark(#9a6bff,#bb9cff)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 -apple-system,"Apple SD Gothic Neo",sans-serif}
+body{display:flex;flex-direction:column;height:100dvh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+iframe{flex:1;width:100%;border:0;min-height:0}
+#tip{display:flex;gap:12px;align-items:center;background:var(--omr);padding:12px 16px}
+#tip img{width:52px;height:52px;border-radius:12px;flex:none}
+#tip p{margin:0;flex:1}
+#tip button{font:inherit;font-weight:700;color:var(--rose);background:none;border:0;padding:10px;min-height:44px;flex:none}
+#msg{padding:32px 20px;max-width:560px;margin:auto}
+[hidden]{display:none!important}
+/* ---------- 시작 화면: 앱을 불러오는 동안 곰과 이름을 보여 준다 ---------- */
+#sp{position:fixed;inset:0;z-index:90;pointer-events:none;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 24px 8vh;transition:opacity .32s ease,transform .45s cubic-bezier(.4,0,.2,1)}
+#sp.sp-out{opacity:0;transform:scale(1.05)}#sp[hidden]{display:none}
+.sp-bear{width:min(46vw,210px,30vh);animation:sp-rise .7s cubic-bezier(.2,1.2,.4,1) both}.sp-bear svg{display:block;width:100%;overflow:visible}.sp-bear g{transform-box:view-box}
+.sp-body{transform-origin:100px 208px;animation:sp-breathe 2.6s ease-in-out infinite}.sp-open{transform-origin:100px 62px;animation:sp-blink 3.4s infinite 1s}.sp-happy{opacity:0}
+.sp-fill{fill:var(--heart);transform:translateY(16px);animation:sp-fill 9s cubic-bezier(.12,.7,.3,1)}.sp-wave{animation:sp-wave 1.6s linear infinite}
+.sp-done .sp-open{opacity:0;animation:none}.sp-done .sp-happy{opacity:1}.sp-done .sp-body{animation:sp-hop .6s ease-in-out}
+.sp-name{height:clamp(72px,13vh,116px);max-width:82vw;margin-top:18px;fill:var(--rose);overflow:visible;clip-path:inset(-20% 100% -20% -5%);animation:sp-write 1s cubic-bezier(.5,.1,.3,1) .2s forwards}
+.sp-text{margin:20px 0 0;color:var(--sub);font-size:16px;min-height:1.5em;text-align:center}
+.sp-dots i{font-style:normal;animation:dot2 1.5s step-end infinite}.sp-dots i+i{animation-name:dot3}
+@keyframes dot2{0%{opacity:0}33.33%,100%{opacity:1}}@keyframes dot3{0%{opacity:0}66.66%,100%{opacity:1}}
+@keyframes sp-fill{from{transform:translateY(84px)}}@keyframes sp-write{to{clip-path:inset(-20% -5% -20% -5%)}}
+@keyframes sp-rise{from{opacity:0;transform:translateY(16px) scale(.94)}}@keyframes sp-breathe{50%{transform:scale(1.012,.985)}}
+@keyframes sp-blink{0%,94%,100%{transform:none}97%{transform:scaleY(.08)}}@keyframes sp-wave{to{transform:translateX(-40px)}}
+@keyframes sp-hop{25%{transform:scale(1.05,.93)}55%{transform:translateY(-14px)}80%{transform:scale(1.03,.97)}}
+@media(prefers-reduced-motion:reduce){.sp-bear,.sp-body,.sp-open,.sp-wave{animation:none!important}.sp-name{animation:none;clip-path:none}#sp{transform:none!important}}
+@media(max-height:480px){.sp-bear{width:30vh}.sp-name{margin-top:8px}.sp-text{margin-top:8px}}
+</style>
+</head>
+<body>
+<div id="sp"><div class="sp-bear"><svg viewBox="0 0 200 212" aria-hidden="true"><defs><clipPath id="spc"><path d="M100 192C62 167 52 150 52 134C52 119 63 110 76 110C87 110 96 116 100 125C104 116 113 110 124 110C137 110 148 119 148 134C148 150 138 167 100 192Z"/></clipPath></defs><g class="sp-body" fill="#fff" stroke="#2b2430" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="72" cy="199" rx="23" ry="10"/><ellipse cx="128" cy="199" rx="23" ry="10"/><path d="M55 98C36 122 34 172 46 188C60 203 140 203 154 188C166 172 164 122 145 98Z"/><circle cx="47" cy="29" r="17"/><circle cx="153" cy="29" r="17"/><g fill="#ffc9d9" stroke="none"><circle cx="47" cy="30" r="8"/><circle cx="153" cy="30" r="8"/></g><path d="M100 12C146 12 172 36 172 66C172 97 142 114 100 114C58 114 28 97 28 66C28 36 54 12 100 12Z"/><g fill="#ffc9d9" stroke="none"><ellipse cx="50" cy="80" rx="11" ry="7"/><ellipse cx="150" cy="80" rx="11" ry="7"/></g><g class="sp-open" stroke="none"><ellipse cx="69" cy="62" rx="6.5" ry="8" fill="#2b2430"/><ellipse cx="131" cy="62" rx="6.5" ry="8" fill="#2b2430"/><circle cx="71.5" cy="59" r="2.3"/><circle cx="133.5" cy="59" r="2.3"/></g><path class="sp-happy" fill="none" d="M60 65Q69 53 78 65M122 65Q131 53 140 65"/><ellipse cx="100" cy="73" rx="9" ry="6" fill="#2b2430" stroke="none"/><path fill="none" stroke-width="3.5" d="M100 79V84M88 84Q94 92 100 84Q106 92 112 84"/><path d="M100 192C62 167 52 150 52 134C52 119 63 110 76 110C87 110 96 116 100 125C104 116 113 110 124 110C137 110 148 119 148 134C148 150 138 167 100 192Z" stroke="none"/><g clip-path="url(#spc)" stroke="none"><g class="sp-fill"><path class="sp-wave" d="M-20 110Q-10 105 0 110T20 110T40 110T60 110T80 110T100 110T120 110T140 110T160 110T180 110T200 110T220 110T240 110V215H-20Z"/></g></g><path d="M100 192C62 167 52 150 52 134C52 119 63 110 76 110C87 110 96 116 100 125C104 116 113 110 124 110C137 110 148 119 148 134C148 150 138 167 100 192Z" fill="none"/><path d="M41 134C36 150 46 164 60 160C70 157 70 145 61 142"/><path d="M159 134C164 150 154 164 140 160C130 157 130 145 139 142"/></g></svg></div>
+<svg class="sp-name" viewBox="1.5 -89.0 312.4 137.5" role="img" aria-label="다곰"><path id="spn" d="M17.7 -0.5Q13.7 -1 12.2 -2.6Q10.7 -4.2 10.9 -7.8Q11.6 -17.7 14.2 -32.2Q16.8 -46.8 20.5 -60.3Q21.2 -62.8 23.3 -63.8Q25.4 -64.8 28.8 -64.8Q34.9 -64.8 34.9 -61.4Q34.9 -60 34.3 -58.2Q31.7 -50.2 29.1 -36.8Q26.5 -23.3 25.4 -11.1Q28.4 -10.8 32.2 -10.8Q49.7 -10.8 58.4 -21.4Q67 -32 67 -49.7Q67 -61.6 60.2 -68.1Q53.4 -74.6 41 -74.6Q33 -74.6 25.1 -72.1Q17.3 -69.6 11 -65.5Q9.7 -64.6 8.2 -64.6Q6.5 -64.6 5.5 -66.1Q4.5 -67.5 4.5 -69.6Q4.5 -72 5.3 -73.6Q6.1 -75.1 8 -76.4Q14.9 -81.1 24.2 -83.6Q33.5 -86 42.1 -86Q54.3 -86 63.2 -81.8Q72.1 -77.5 76.9 -69.3Q81.7 -61.1 81.7 -49.5Q81.7 -34.4 75.7 -23.1Q69.7 -11.9 58.2 -5.7Q46.7 0.5 30.8 0.5Q25 0.5 17.7 -0.5ZM87.1 -15.8Q87.1 -23.8 90.8 -31Q94.5 -38.1 100.7 -42.5Q106.8 -46.8 113.7 -46.8Q115.9 -46.8 116.7 -46Q117.4 -45.1 117.9 -42.9Q120 -43.3 122.3 -43.3Q127.2 -43.3 127.2 -39.8Q127.2 -37.7 125.7 -29.8Q123.4 -18.3 123.4 -13.8Q123.4 -12.3 124.2 -11.4Q124.9 -10.5 126.1 -10.5Q128 -10.5 130.7 -12.9Q133.4 -15.4 138 -20.9Q139.2 -22.3 140.7 -22.3Q142 -22.3 142.8 -21.1Q143.5 -19.9 143.5 -17.8Q143.5 -13.8 141.6 -11.6Q137.5 -6.5 132.9 -3Q128.3 0.5 124 0.5Q120.7 0.5 118 -1.8Q115.2 -4 113.8 -7.9Q108.6 0.5 100.7 0.5Q94.5 0.5 90.8 -4Q87.1 -8.5 87.1 -15.8ZM111.4 -19.1 115.1 -37.5Q110.9 -37.4 107.4 -34.4Q103.8 -31.3 101.7 -26.3Q99.6 -21.3 99.6 -15.7Q99.6 -12.6 100.9 -11.1Q102.1 -9.6 104.3 -9.6Q106.5 -9.6 108.5 -12.2Q110.5 -14.8 111.4 -19.1ZM189.4 -17.7Q189.4 -15.4 188.7 -14.1Q188 -12.8 186.5 -11.8Q177.9 -6 173.9 -3.2L167.5 1.1Q163.7 21.8 157.6 33.6Q151.4 45.5 141.9 45.5Q136.8 45.5 133.6 42.4Q130.4 39.2 130.4 34.1Q130.4 27 136 18.9Q141.6 10.7 157 -1.2L157.6 -5.1Q155.9 -2.4 153.2 -1Q150.4 0.5 147.7 0.5Q141.5 0.5 137.8 -4Q134.1 -8.5 134.1 -15.8Q134.1 -23.8 137.8 -31Q141.5 -38.1 147.7 -42.5Q153.8 -46.8 160.7 -46.8Q162.9 -46.8 163.7 -46Q164.4 -45.1 164.9 -42.9Q166.8 -43.3 169.3 -43.3Q171.8 -43.3 172.9 -42.6Q173.9 -41.8 173.9 -39.6Q173.9 -38.4 173.8 -37.7Q173.4 -34.6 171.3 -22Q170.9 -19.6 170.5 -16.8Q170 -13.9 169.5 -10.7Q177.2 -16.7 184.3 -21.3Q185.6 -22.1 186.6 -22.1Q187.9 -22.1 188.7 -20.9Q189.4 -19.6 189.4 -17.7ZM158.7 -20.4 161.9 -37.5Q157.8 -37.4 154.3 -34.4Q150.8 -31.3 148.7 -26.3Q146.6 -21.3 146.6 -15.7Q146.6 -12.6 147.9 -11.1Q149.1 -9.6 151.3 -9.6Q153.6 -9.6 155.7 -12.4Q157.8 -15.2 158.7 -20.4ZM154.7 10.7Q147 17.3 143.6 22.6Q140.2 27.9 140.2 31.9Q140.2 33.6 140.9 34.7Q141.5 35.8 143 35.8Q145.5 35.8 148.7 29.8Q151.8 23.8 154.7 10.7ZM237 -26.1Q237 -21.3 234.1 -20.4Q228.1 -18.3 220.9 -18Q219 -9.6 213.4 -4.6Q207.8 0.5 200.7 0.5Q194.7 0.5 190.5 -2.4Q186.2 -5.3 184 -10.1Q181.8 -14.9 181.8 -20.5Q181.8 -28.1 184.7 -34Q187.6 -40 192.7 -43.4Q197.8 -46.7 204 -46.7Q211.6 -46.7 216.3 -41.5Q220.9 -36.2 221.7 -28.5Q226.4 -28.8 232.9 -30.5Q233.7 -30.7 234.3 -30.7Q235.6 -30.7 236.3 -29.4Q237 -28.1 237 -26.1ZM210.2 -20.2Q207.1 -22.3 205.5 -25.7Q203.8 -29.1 203.8 -32.9Q203.8 -34.5 204.1 -36.1H203.6Q199.6 -36.1 197 -32.2Q194.3 -28.4 194.3 -21.4Q194.3 -15.9 196.5 -13Q198.6 -10.1 201.5 -10.1Q204.7 -10.1 207.1 -12.7Q209.4 -15.3 210.2 -20.2ZM228.6 -16.3Q228.6 -29.3 232.3 -41Q233.2 -43.9 235.2 -45.2Q237.3 -46.6 241 -46.6Q243 -46.6 243.8 -46.1Q244.6 -45.6 244.6 -44.2Q244.6 -42.6 243.1 -37Q242.1 -33 241.5 -30.1Q240.9 -27.1 240.5 -22.7Q243.2 -30.5 247 -35.9Q250.7 -41.3 254.7 -44Q258.6 -46.6 262.1 -46.6Q265.6 -46.6 267.1 -45Q268.5 -43.4 268.5 -40.1Q268.5 -36.9 266.6 -28.5Q265.8 -24.9 265.5 -23.1Q270.5 -35.4 276.6 -41Q282.7 -46.6 288 -46.6Q294.5 -46.6 294.5 -40.1Q294.5 -36.2 292.3 -26Q290.4 -17.3 290.4 -14.5Q290.4 -10.5 293.3 -10.5Q295.3 -10.5 298.1 -12.9Q300.8 -15.4 305.4 -20.9Q306.6 -22.3 308.1 -22.3Q309.4 -22.3 310.2 -21.1Q310.9 -19.9 310.9 -17.8Q310.9 -13.8 309 -11.6Q304.7 -6.3 299.8 -2.9Q294.8 0.5 288.5 0.5Q283.4 0.5 280.8 -2.5Q278.2 -5.4 278.2 -11Q278.2 -13.8 279.6 -21Q280.9 -27.3 280.9 -29.7Q280.9 -31.3 279.8 -31.3Q278.5 -31.3 276.1 -28Q273.7 -24.6 271.3 -19.1Q268.9 -13.6 267.4 -7.5Q266.3 -2.7 264.9 -1.1Q263.4 0.5 260.2 0.5Q256.9 0.5 255.3 -2.7Q253.6 -5.8 253.6 -10.3Q253.6 -14.1 254.6 -21.3Q255.4 -27.7 255.4 -29.7Q255.4 -31.3 254.3 -31.3Q252.8 -31.3 250.5 -27.7Q248.2 -24.1 246.1 -18.5Q243.9 -12.9 242.6 -7.5Q241.5 -2.8 240.1 -1.2Q238.6 0.5 235.5 0.5Q231.7 0.5 230.2 -3.5Q228.6 -7.5 228.6 -16.3Z"/></svg>
+<p class="sp-text" role="status"><span id="spt">불러오는 중이에요</span><span class="sp-dots" aria-hidden="true">.<i>.</i><i>.</i></span></p></div>
+<div id="msg" hidden><h1>전용 링크로 열어 주세요</h1><p>선생님이 보내 준 링크를 그대로 눌러야 열려요. 홈 화면 아이콘으로 열었는데 이 화면이 나오면, 링크를 다시 열고 홈 화면에 새로 추가해 주세요.</p></div>
+<div id="tip" hidden><img src="dagom-t-180.png" alt="검은 배경의 다곰이"><p><b>공유</b> 버튼 → <b>홈 화면에 추가</b> → <b>추가</b>를 누르면 앱처럼 쓸 수 있어요.</p><button id="x">닫기</button></div>
+<script>
+// 시작 화면 걷기: 다 불러왔으면(happy) 하트를 가득 채우고 웃은 다음, 아니면 바로 사라진다
+var spGone = false;
+function splashOff(happy) {
+  if (spGone) return; spGone = true;
+  var sp = document.getElementById('sp'), fill = sp.querySelector('.sp-fill');
+  if (sp.hidden) return;
+  if (happy) {
+    var at = getComputedStyle(fill).transform;
+    fill.style.animation = 'none'; fill.style.transform = at; fill.getBoundingClientRect();
+    fill.style.transition = 'transform .25s ease-out'; fill.style.transform = 'none'; sp.classList.add('sp-done');
+  }
+  setTimeout(function () { sp.classList.add('sp-out'); }, happy ? 420 : 0);
+  setTimeout(function () { sp.hidden = true; }, happy ? 900 : 480);
+}
+setTimeout(function () { if (!spGone) document.getElementById('spt').textContent = '조금만 더 기다려 주세요'; }, 9000);
+// 이 페이지는 '액자'다. 링크에 적힌 앱 주소(app)와 학생 코드(key)를 읽어 진짜 앱을 안에 띄운다.
+// 학생 코드나 기록은 이 파일에 들어 있지 않다.
+var q = new URLSearchParams(location.search), app = q.get('app') || '', key = (q.get('key') || '').replace(/[^A-Za-z0-9]/g, '');
+// 지난번에 고른 테마 색을 이 기기에서 읽어 바로 칠한다. 코드가 다르면 따로 적어 둔다(코드 자체는 적지 않는다).
+var root = document.documentElement, slot = 0;
+for (var i = 0, t = app + key; i < t.length; i++) slot = (slot * 31 + t.charCodeAt(i)) >>> 0;
+slot = 'dagom-look-' + slot;
+function paint(l) {
+  if (!l || !/^(pink|red|orange|green|blue|violet)$/.test(l.c) || !/^(auto|light|dark)$/.test(l.m)) return false;
+  root.dataset.color = l.c;
+  if (l.m === 'auto') delete root.dataset.theme; else root.dataset.theme = l.m;
+  return true;
+}
+try { paint(JSON.parse(localStorage.getItem(slot))); } catch (e) {}
+// 홈 화면에 추가할 때 쓰이는 이름과 아이콘은 페이지마다 하나로 정해져 있다.
+// 그래서 학생용(index.html)과 선생님용(teacher.html)을 따로 두고, 역할에 맞는 페이지로 옮겨 준다.
+var ROLE = 'teacher', standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches, moving = false;
+function toRole(r) {
+  if (!/^(student|teacher)$/.test(r)) return;
+  try { localStorage.setItem(slot + '-role', r); } catch (e) {}
+  // 이미 홈 화면 앱으로 연 경우와, 코드를 직접 쳐서 들어온 경우에는 옮기지 않는다(코드를 또 치지 않게).
+  if (r === ROLE || !key || standalone || moving) return;
+  moving = true; location.replace((r === 'teacher' ? 'teacher.html' : './') + location.search);
+}
+try { toRole(localStorage.getItem(slot + '-role')); } catch (e) {}
+// 구글 Apps Script 주소가 아니면 띄우지 않는다.
+if (!moving && /^(?:a\/)?(?:[\w-][\w.-]*\/)*s\/[\w-]+\/exec$/.test(app)) {
+  var f = document.createElement('iframe');
+  f.title = '다곰'; f.allow = 'clipboard-write'; f.referrerPolicy = 'no-referrer';
+  // 한 브라우저에 구글 계정이 여러 개면 구글이 '파일을 열 수 없음'을 띄울 때가 있다.
+  // 그래서 로그인 정보 없이 앱을 연다(크롬, 엣지에서만 쓰이고 다른 브라우저는 이 줄을 무시한다).
+  f.credentialless = true;
+  f.src = 'https://script.google.com/' + app + '?home=2' + (key ? '&key=' + key : '');
+  document.body.insertBefore(f, document.getElementById('tip'));
+  // 이미 홈 화면 앱으로 열었으면 안내를 숨긴다.
+  var tip = document.getElementById('tip');
+  tip.hidden = standalone;
+  // 앱에서 고른 테마의 바탕색을 받아 아이폰 맨 위(시계)와 맨 아래 여백에도 칠한다.
+  var alive = false, last = '';
+  // 앱이 아예 안 열리면(인터넷 끊김, 구글 오류 화면) 시작 화면이 오류를 가리지 않게 걷는다.
+  f.onload = function () { setTimeout(function () { if (!alive) splashOff(false); }, 10000); };
+  setTimeout(function () { splashOff(false); }, 45000);
+  addEventListener('message', function (e) {
+    if (!/\.googleusercontent\.com$/.test(e.origin) || !e.data) return;
+    alive = true;
+    if (e.data.dagomRole) toRole(e.data.dagomRole);
+    if (moving) return;
+    var c = e.data.odapBg, l = e.data.dagomLook;
+    if (paint(l)) try { localStorage.setItem(slot, JSON.stringify({ c: l.c, m: l.m })); } catch (x) {}
+    if (e.data.dagomReady) splashOff(e.data.dagomReady === 1);
+    if (/^rgb\(\d+, \d+, \d+\)$/.test(c)) last = c;
+    // 시작 화면이 떠 있는 동안에는 적어 둔 색을 지킨다. 앱이 색을 알기 전에 보내는 기본 색은 쓰지 않는다.
+    if (spGone && last) root.style.setProperty('--bg', last);
+  });
+  document.getElementById('x').onclick = function () { tip.hidden = true; };
+} else if (!moving) { document.getElementById('sp').hidden = true; document.getElementById('msg').hidden = false; }
+</script>
+</body>
+</html>
