@@ -53,6 +53,7 @@ iframe{flex:1;width:100%;border:0;min-height:0}
 @keyframes sp-hop{35%{transform:translateY(-12px)}70%{transform:scale(1.02,.98)}}
 @media(prefers-reduced-motion:reduce){.sp-mark,.sp-bar{animation:none!important}.sp-name{animation:none;clip-path:none}#sp{transform:none!important}}
 @media(max-height:480px){.sp-mark{width:22vh}.sp-name{margin-top:10px}.sp-text{margin-top:8px}}
+#spre{pointer-events:auto;margin-top:18px;min-height:48px;padding:10px 24px;border:0;border-radius:14px;background:var(--rose);color:light-dark(#fff,#17131a);font:inherit;font-weight:700}
 </style>
 </head>
 <body>
@@ -60,7 +61,7 @@ iframe{flex:1;width:100%;border:0;min-height:0}
 <div id="sp"><div class="sp-mark"><svg viewBox="0 0 383 412" aria-hidden="true"><path id="lgm" fill="var(--lg)" d="M20.5 383V166C20.5 148 23 130 28 120A177 177 0 0 1 313 72A186 186 0 0 1 382.5 216.5A194 194 0 0 1 188.5 411H48.5A28 28 0 0 1 20.5 383zM0 66a66 66 0 0 1 132 0a66 66 0 0 1-132 0zM40 66a26 26 0 0 0 52 0a26 26 0 0 0-52 0zM251 66a66 66 0 0 1 132 0a66 66 0 0 1-132 0zM291 66a26 26 0 0 0 52 0a26 26 0 0 0-52 0z"/><g id="lgb"><path class="sp-bar" fill="var(--l1)" d="M84 261H129V330H84Z"/><path class="sp-bar" fill="var(--l2)" d="M149 215H193V330H149Z"/><path class="sp-bar" fill="var(--l3)" d="M213 166H258V306A113 113 0 0 1 213 327Z"/><path class="sp-bar" fill="var(--l4)" d="M278 150A113 113 0 0 1 278 285Z"/></g></svg></div>
 <svg class="sp-name lg-s" viewBox="0 0 550 165" role="img" aria-label="Dagom"><path id="lgw" transform="scale(.5)" fill="var(--lw)" d="M498 323c-33-1-60-17-73-42c-4-8-6-6 22-16c13-4 13-4 16 0c11 15 28 23 48 20c27-2 40-20 40-52c0-12 0-12-7-6c-45 42-115 14-127-50c-15-85 70-147 127-93c7 7 7 7 8-5c0-11-3-10 22-10c18 0 19 0 20 1c1 1 2 172 0 182c-5 36-31 63-69 70c-6 1-9 1-18 2c-2 0-6 0-9-1zM284 254c-36-4-58-30-53-64c6-34 34-49 94-49c21 0 19 1 19-8c-2-34-50-44-63-13c-3 6-3 6-15 4c-4-1-11-2-16-2c-15-2-16-4-7-21c24-48 113-50 137-3c9 17 9 17 9 92c0 70 4 60-21 60c-24 0-22 1-22-8c0-11-1-11-8-5c-15 14-34 20-54 17zM699 254c-102-17-102-173 0-189c67-9 118 48 104 117c-10 48-56 79-104 72zM3 250c-1-2-2-240-1-244c1-3 0-2 45-2c50-1 57 0 72 3c55 12 89 56 90 117c2 68-38 117-103 125c-11 2-101 2-103 1zM834 249c-1-1-1-177 0-179c1-1 1-1 21-1c24 0 21-1 22 9c0 12 0 12 8 5c27-27 71-24 91 6c3 5 4 5 8 0c35-44 100-27 111 27c2 8 2 133 0 134c-1 1-42 1-43-1c-1-1-1-9-1-53c0-53 0-61-2-67c-7-27-41-32-55-7c-6 10-6 7-6 70c0 57 0 57-1 58c-2 1-42 1-44 0c-1-1-1-1-1-59c0-64 0-60-5-69c-11-23-43-21-54 3c-4 8-4 4-4 67c-1 57-1 57-2 58c-1 1-41 1-43-1zM309 219c22-3 34-16 35-39c0-10 2-9-19-9c-30 1-41 4-46 16c-9 18 6 35 30 32zM726 212c22-6 35-30 33-58c-5-62-80-66-90-5c-6 42 23 74 57 63zM513 207c54-8 51-96-3-102c-55-6-67 91-13 101c2 1 3 1 4 1c2 1 9 0 12 0zM95 206c46-5 72-41 65-91c-6-47-32-68-87-68c-21 0-22 0-23 3c-1 3 0 154 1 156c2 1 34 2 44 0z"/></svg>
 <svg class="sp-name lg-t" viewBox="0 0 648 165" role="img" aria-label="DagomT"><use href="#lgw"/><path id="lgt" fill="var(--l3)" d="M553 1.8H646.8V23.5H611.8V125.2H587.8V23.5H553Z"/></svg>
-<p class="sp-text" role="status"><span id="spt">불러오는 중이에요</span><span class="sp-dots" aria-hidden="true">.<i>.</i><i>.</i></span></p></div>
+<p class="sp-text" role="status"><span id="spt">불러오는 중이에요</span><span class="sp-dots" aria-hidden="true">.<i>.</i><i>.</i></span></p><button id="spre" hidden>다시 불러오기</button></div>
 <div id="msg" hidden><h1>전용 링크로 열어 주세요</h1><p>선생님이 보내 준 링크를 그대로 눌러야 열려요. 홈 화면 아이콘으로 열었는데 이 화면이 나오면, 링크를 다시 열고 홈 화면에 새로 추가해 주세요.</p></div>
 <div id="tip" hidden><img src="logo-180.png" alt="Dagom 로고"><p><b>공유</b> 버튼 → <b>홈 화면에 추가</b> → <b>추가</b>를 누르면 앱처럼 쓸 수 있어요.</p><button id="x">닫기</button></div>
 <script>
@@ -102,21 +103,31 @@ function toRole(r) {
 try { toRole(localStorage.getItem(slot + '-role')); } catch (e) {}
 // 구글 Apps Script 주소가 아니면 띄우지 않는다.
 if (!moving && /^(?:a\/)?(?:[\w-][\w.-]*\/)*s\/[\w-]+\/exec$/.test(app)) {
-  var f = document.createElement('iframe');
+  var f, tries = 0, alive = false, readyYet = false, last = '';
+  // 앱을 안에 띄운다. 15초가 지나도 앱에서 아무 소식이 없으면 한 번은 저절로 다시 띄우고,
+  // 그래도 안 되면 다시 불러오는 버튼을 보여 준다. 아이폰이 받다가 멈춰도 앱을 지웠다 다시 깔 필요가 없다.
+  var open = function () {
+  tries++;
+  if (f) f.remove();
+  f = document.createElement('iframe');
   f.title = '다곰'; f.allow = 'clipboard-write'; f.referrerPolicy = 'no-referrer';
   // 한 브라우저에 구글 계정이 여러 개면 구글이 '파일을 열 수 없음'을 띄울 때가 있다.
   // 그래서 로그인 정보 없이 앱을 연다(크롬, 엣지에서만 쓰이고 다른 브라우저는 이 줄을 무시한다).
   f.credentialless = true;
   f.src = 'https://script.google.com/' + app + '?home=2' + (key ? '&key=' + key : '');
   document.body.insertBefore(f, document.getElementById('tip'));
+  };
+  var again = function () { if (!spGone && !readyYet) { document.getElementById('spt').textContent = '연결이 잘 안 되고 있어요'; document.getElementById('spre').hidden = false; } };
+  open();
+  setTimeout(function () { if (!alive && !spGone) open(); }, 15000);
+  setTimeout(again, 27000);
+  document.getElementById('spre').onclick = function () { location.reload(); };
   // 이미 홈 화면 앱으로 열었으면 안내를 숨긴다.
   var tip = document.getElementById('tip');
   tip.hidden = standalone;
   // 앱에서 고른 테마의 바탕색을 받아 아이폰 맨 위(시계)와 맨 아래 여백에도 칠한다.
-  var alive = false, last = '';
-  // 앱이 아예 안 열리면(인터넷 끊김, 구글 오류 화면) 시작 화면이 오류를 가리지 않게 걷는다.
-  f.onload = function () { setTimeout(function () { if (!alive) splashOff(false); }, 10000); };
-  setTimeout(function () { splashOff(false); }, 45000);
+  // 앱이 살아 있는데 준비됐다는 소식만 못 받았으면 시작 화면이 앱을 가리지 않게 걷는다.
+  setTimeout(function () { if (alive) splashOff(false); }, 60000);
   addEventListener('message', function (e) {
     if (!/\.googleusercontent\.com$/.test(e.origin) || !e.data) return;
     alive = true;
@@ -124,7 +135,7 @@ if (!moving && /^(?:a\/)?(?:[\w-][\w.-]*\/)*s\/[\w-]+\/exec$/.test(app)) {
     if (moving) return;
     var c = e.data.odapBg, l = e.data.dagomLook;
     if (paint(l)) try { localStorage.setItem(slot, JSON.stringify({ c: l.c, m: l.m })); } catch (x) {}
-    if (e.data.dagomReady) splashOff(e.data.dagomReady === 1);
+    if (e.data.dagomReady) readyYet = true, splashOff(e.data.dagomReady === 1);
     if (/^rgb\(\d+, \d+, \d+\)$/.test(c)) last = c;
     // 시작 화면이 떠 있는 동안에는 적어 둔 색을 지킨다. 앱이 색을 알기 전에 보내는 기본 색은 쓰지 않는다.
     if (spGone && last) root.style.setProperty('--bg', last);
