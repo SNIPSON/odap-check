@@ -53,7 +53,7 @@ iframe{flex:1;width:100%;border:0;min-height:0}
 @keyframes sp-hop{35%{transform:translateY(-12px)}70%{transform:scale(1.02,.98)}}
 @media(prefers-reduced-motion:reduce){.sp-mark,.sp-bar{animation:none!important}.sp-name{animation:none;clip-path:none}#sp{transform:none!important}}
 @media(max-height:480px){.sp-mark{width:22vh}.sp-name{margin-top:10px}.sp-text{margin-top:8px}}
-#nt{position:fixed;inset:0;z-index:99;background:var(--bg);padding:max(32px,calc(env(safe-area-inset-top) + 20px)) 24px 32px;overflow:auto}#nt h1{font-size:22px;margin:0 0 8px}#nt p{margin:0;color:var(--sub)}#nt ul{list-style:none;padding:0;margin:24px 0;line-height:1.9;overflow-wrap:anywhere}#nt button{display:block;width:100%;max-width:420px;min-height:50px;margin-top:10px;border:0;border-radius:14px;background:var(--omr);color:var(--rose);font:inherit;font-weight:700}#nt #ntgo{background:var(--rose);color:light-dark(#fff,#17131a)}
+#pn{position:fixed;inset:0;z-index:95;background:rgb(0 0 0/.45);display:flex;align-items:flex-end;justify-content:center}#pn>div{width:100%;max-width:480px;background:var(--bg);border-radius:22px 22px 0 0;padding:26px 24px max(20px,env(safe-area-inset-bottom));animation:pn-up .28s cubic-bezier(.2,.8,.2,1)}#pn h2{font-size:21px;line-height:1.35;margin:0 0 8px}#pn p{margin:0 0 20px;color:var(--sub);word-break:keep-all}#pn button{display:block;width:100%;min-height:52px;border:0;border-radius:14px;background:none;color:var(--sub);font:inherit;font-weight:700}#pn #pngo{background:var(--rose);color:light-dark(#fff,#17131a);margin-bottom:4px}#pn button:focus-visible{outline:3px solid var(--rose);outline-offset:2px}@keyframes pn-up{from{transform:translateY(100%)}}@media(min-width:600px){#pn{align-items:center}#pn>div{border-radius:22px}}@media(prefers-reduced-motion:reduce){#pn>div{animation:none}}
 #spre{pointer-events:auto;margin-top:18px;min-height:48px;padding:10px 24px;border:0;border-radius:14px;background:var(--rose);color:light-dark(#fff,#17131a);font:inherit;font-weight:700}
 </style>
 </head>
@@ -102,6 +102,53 @@ function toRole(r) {
   moving = true; location.replace((r === 'teacher' ? 'teacher.html' : './') + location.search);
 }
 try { toRole(localStorage.getItem(slot + '-role')); } catch (e) {}
+/* 휴대폰 알림: 앱(액자 안)이 부탁하면 여기서 허락을 받고 알림 주소를 앱에 돌려준다. 주소는 앱에만 보낸다. */
+var PN = (function () {
+  var can = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && 'caches' in window;
+  function reg() { return can ? navigator.serviceWorker.getRegistration('./') : Promise.resolve(null); }
+  function sub() { return reg().then(function (r) { return r ? r.pushManager.getSubscription() : null; }); }
+  function same(s, k) { var b = s.options && s.options.applicationServerKey; return !b || btoa(String.fromCharCode.apply(null, new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') === k; }
+  function state(k) {
+    if (!can) return Promise.resolve({ st: 'no' });
+    if (Notification.permission === 'denied') return Promise.resolve({ st: 'blocked' });
+    return sub().then(function (s) { return s && same(s, k) && Notification.permission === 'granted' ? { st: 'on', e: s.endpoint } : { st: 'off' }; }).catch(function () { return { st: 'off' }; });
+  }
+  function note(k, v) { return caches.open('dagom-push').then(function (c) { return c.put(k, new Response(String(v))); }); }
+  async function on(k, t) {
+    if (await Notification.requestPermission() !== 'granted') return state(k);
+    var r = await navigator.serviceWorker.register(t ? 'sw.js?r=t' : 'sw.js'); await navigator.serviceWorker.ready;
+    r = await navigator.serviceWorker.getRegistration('./') || r;
+    var s = await r.pushManager.getSubscription(); if (s && !same(s, k)) { await s.unsubscribe(); s = null; }
+    if (!s) s = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: k });
+    await note('start', location.href); await note('on', Date.now());
+    return { st: 'on', e: s.endpoint };
+  }
+  function ask(k, t, done) {
+    var old = document.getElementById('pn'); if (old) old.remove();
+    var d = document.createElement('div'); d.id = 'pn'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'pnh');
+    d.innerHTML = '<div><h2 id="pnh">휴대폰으로 알림을 받을까요?</h2><p></p><button id="pngo">알림 받기</button><button id="pnx">나중에</button></div>';
+    var p = d.querySelector('p'), go = d.querySelector('#pngo');
+    p.textContent = (t ? '학생이 플래너를 쓰면' : '선생님이 플래너를 확인하면') + ' 앱을 닫아 두어도 알려 드려요. 이름과 내용은 보이지 않아요.';
+    document.body.append(d); go.focus();
+    var close = function () { d.remove(); };
+    d.querySelector('#pnx').onclick = close; d.onclick = function (e) { if (e.target === d) close(); }; d.onkeydown = function (e) { if (e.key === 'Escape') close(); };
+    go.onclick = function () {
+      go.disabled = true; go.textContent = '켜는 중…';
+      on(k, t).then(function (r) {
+        if (r.st === 'on') { close(); return done('on', r); }
+        done('state', r); go.disabled = false; go.textContent = '알림 받기';
+        p.textContent = r.st === 'blocked' ? '알림이 막혀 있어요. 휴대폰의 설정 → 알림 → ' + document.title + '에서 알림을 허용한 뒤 다시 눌러 주세요.' : '알림을 허용해야 받을 수 있어요. 다시 눌러 주세요.';
+      }).catch(function (e) { go.disabled = false; go.textContent = '다시 해 보기'; p.textContent = '알림을 켜지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요. (' + e.name + ')'; });
+    };
+  }
+  return function (d, w, o) {
+    var k = d.k, tell = function (what, r) { w.postMessage({ dagomPushed: what, st: r.st, e: r.e || '' }, o); };
+    if (!/^[\w-]{80,100}$/.test(k)) return;
+    if (d.dagomPush === 'state') state(k).then(function (r) { tell('state', r); });
+    if (d.dagomPush === 'off') sub().then(function (s) { return s && s.unsubscribe(); }).catch(function () {}).then(function () { return state(k); }).then(function (r) { tell('state', r); });
+    if (d.dagomPush === 'ask' && can) ask(k, d.r === 't', tell);
+  };
+})();
 // 구글 Apps Script 주소가 아니면 띄우지 않는다.
 if (!moving && /^(?:a\/)?(?:[\w-][\w.-]*\/)*s\/[\w-]+\/exec$/.test(app)) {
   var f, tries = 0, alive = false, readyYet = false, last = '';
@@ -138,6 +185,7 @@ if (!moving && /^(?:a\/)?(?:[\w-][\w.-]*\/)*s\/[\w-]+\/exec$/.test(app)) {
     if (!/\.googleusercontent\.com$/.test(e.origin) || !e.data) return;
     alive = true;
     if (e.data.dagomNav) { if (homeApp) return; inside = { w: e.source, o: e.origin }; if (e.data.dagomNav === 'push') history.pushState({ dagom: 1 }, ''); else if (history.state && history.state.dagom) history.back(); return; }
+    if (e.data.dagomPush) return PN(e.data, e.source, e.origin);
     if (e.data.dagomRole) toRole(e.data.dagomRole);
     if (moving) return;
     var c = e.data.odapBg, l = e.data.dagomLook;
@@ -149,39 +197,6 @@ if (!moving && /^(?:a\/)?(?:[\w-][\w.-]*\/)*s\/[\w-]+\/exec$/.test(app)) {
   });
   document.getElementById('x').onclick = function () { tip.hidden = true; };
 } else if (!moving) { document.getElementById('sp').hidden = true; document.getElementById('msg').hidden = false; }
-/* 알림 시험: 홈 화면 앱의 시작 화면에서 로고를 세 번 누르면 열린다. 이미 추가한 아이콘에서 알림이 되는지 알아보는 용도다.
-   결과는 이 화면에만 보이고 어디에도 보내지 않는다. 시험이 끝나면 받은 알림 주소도 지운다. */
-if (standalone) (function () {
-  // 한 번 누르면 시작 화면이 4초 더 기다린다. 앱이 빨리 열려도 세 번 누를 시간이 있다.
-  var n = 0, off = splashOff, hold = 0, wait = null;
-  splashOff = function (h) { var left = hold - Date.now(); if (left > 0) { clearTimeout(wait); wait = setTimeout(function () { splashOff(h); }, left); } else off(h); };
-  document.querySelectorAll('.sp-mark,.sp-name').forEach(function (m) {
-    m.style.pointerEvents = 'auto'; m.style.touchAction = 'manipulation';
-    m.addEventListener('pointerdown', function () { if (document.getElementById('nt')) return; hold = Date.now() + 4000; if (++n >= 3) show(); else if (n === 2) document.getElementById('spt').textContent = '한 번 더 누르면 알림 시험이 열려요'; });
-  });
-  function show() {
-    var d = document.createElement('div'); d.id = 'nt'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', '알림 시험');
-    d.innerHTML = '<h1>알림 시험</h1><p>앱을 지우지 않고도 알림이 되는지 알아봐요.</p><ul></ul><button id="ntgo">시험 알림 받기</button><button id="ntx">닫기</button>';
-    document.body.append(d);
-    var ul = d.querySelector('ul'), go = d.querySelector('#ntgo');
-    var say = function (ok, t) { var li = document.createElement('li'); li.textContent = (ok ? '✓ ' : '✕ ') + t; ul.append(li); return ok; };
-    d.querySelector('#ntx').onclick = function () { d.remove(); n = 0; };
-    var can = say('serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window, '이 아이콘에서 알림 기능 쓰기');
-    if (!can) { go.hidden = true; return; }
-    go.onclick = async function () {
-      go.disabled = true; ul.replaceChildren(ul.firstChild); var step = '알림 허용';
-      try {
-        var p = await Notification.requestPermission();
-        if (!say(p === 'granted', step + (p === 'granted' ? '' : ' (' + p + ')'))) return;
-        step = '알림 담당 준비'; await navigator.serviceWorker.register('sw.js'); var r = await navigator.serviceWorker.ready; say(true, step);
-        step = '시험 알림 띄우기'; await r.showNotification('다곰', { body: '시험 알림이에요. 잘 보이면 성공이에요!', icon: 'logo-t-180.png', data: location.href }); say(true, step);
-        step = '알림 주소 받기'; var s = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: 'BKy08pzYv-YVYIVbMKU2jophsybWbpcVss_vqNg6Drk1Ukyhptjr31yjDISwENDqVLSC7pa4Usjb5NUDFGMS_E4' }); say(true, step + ' (' + new URL(s.endpoint).hostname + ')');
-        await s.unsubscribe();
-      } catch (e) { say(false, step + ' (' + e.name + ': ' + e.message + ')'); }
-      finally { go.disabled = false; go.textContent = '다시 시험하기'; }
-    };
-  }
-})();
 </script>
 </body>
 </html>
