@@ -53,6 +53,7 @@ iframe{flex:1;width:100%;border:0;min-height:0}
 @keyframes sp-hop{35%{transform:translateY(-12px)}70%{transform:scale(1.02,.98)}}
 @media(prefers-reduced-motion:reduce){.sp-mark,.sp-bar{animation:none!important}.sp-name{animation:none;clip-path:none}#sp{transform:none!important}}
 @media(max-height:480px){.sp-mark{width:22vh}.sp-name{margin-top:10px}.sp-text{margin-top:8px}}
+#nt{position:fixed;inset:0;z-index:99;background:var(--bg);padding:max(32px,calc(env(safe-area-inset-top) + 20px)) 24px 32px;overflow:auto}#nt h1{font-size:22px;margin:0 0 8px}#nt p{margin:0;color:var(--sub)}#nt ul{list-style:none;padding:0;margin:24px 0;line-height:1.9;overflow-wrap:anywhere}#nt button{display:block;width:100%;max-width:420px;min-height:50px;margin-top:10px;border:0;border-radius:14px;background:var(--omr);color:var(--rose);font:inherit;font-weight:700}#nt #ntgo{background:var(--rose);color:light-dark(#fff,#17131a)}
 #spre{pointer-events:auto;margin-top:18px;min-height:48px;padding:10px 24px;border:0;border-radius:14px;background:var(--rose);color:light-dark(#fff,#17131a);font:inherit;font-weight:700}
 </style>
 </head>
@@ -148,6 +149,34 @@ if (!moving && /^(?:a\/)?(?:[\w-][\w.-]*\/)*s\/[\w-]+\/exec$/.test(app)) {
   });
   document.getElementById('x').onclick = function () { tip.hidden = true; };
 } else if (!moving) { document.getElementById('sp').hidden = true; document.getElementById('msg').hidden = false; }
+/* 알림 시험: 홈 화면 앱의 시작 화면에서 로고를 세 번 누르면 열린다. 이미 추가한 아이콘에서 알림이 되는지 알아보는 용도다.
+   결과는 이 화면에만 보이고 어디에도 보내지 않는다. 시험이 끝나면 받은 알림 주소도 지운다. */
+if (standalone) (function () {
+  var n = 0, mark = document.querySelector('.sp-mark'); mark.style.pointerEvents = 'auto';
+  mark.addEventListener('click', function () { if (++n === 3) show(); });
+  function show() {
+    var d = document.createElement('div'); d.id = 'nt'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', '알림 시험');
+    d.innerHTML = '<h1>알림 시험</h1><p>앱을 지우지 않고도 알림이 되는지 알아봐요.</p><ul></ul><button id="ntgo">시험 알림 받기</button><button id="ntx">닫기</button>';
+    document.body.append(d);
+    var ul = d.querySelector('ul'), go = d.querySelector('#ntgo');
+    var say = function (ok, t) { var li = document.createElement('li'); li.textContent = (ok ? '✓ ' : '✕ ') + t; ul.append(li); return ok; };
+    d.querySelector('#ntx').onclick = function () { d.remove(); n = 0; };
+    var can = say('serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window, '이 아이콘에서 알림 기능 쓰기');
+    if (!can) { go.hidden = true; return; }
+    go.onclick = async function () {
+      go.disabled = true; ul.replaceChildren(ul.firstChild); var step = '알림 허용';
+      try {
+        var p = await Notification.requestPermission();
+        if (!say(p === 'granted', step + (p === 'granted' ? '' : ' (' + p + ')'))) return;
+        step = '알림 담당 준비'; await navigator.serviceWorker.register('sw.js'); var r = await navigator.serviceWorker.ready; say(true, step);
+        step = '시험 알림 띄우기'; await r.showNotification('다곰', { body: '시험 알림이에요. 잘 보이면 성공이에요!', icon: 'logo-t-180.png', data: location.href }); say(true, step);
+        step = '알림 주소 받기'; var s = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: 'BKy08pzYv-YVYIVbMKU2jophsybWbpcVss_vqNg6Drk1Ukyhptjr31yjDISwENDqVLSC7pa4Usjb5NUDFGMS_E4' }); say(true, step + ' (' + new URL(s.endpoint).hostname + ')');
+        await s.unsubscribe();
+      } catch (e) { say(false, step + ' (' + e.name + ': ' + e.message + ')'); }
+      finally { go.disabled = false; go.textContent = '다시 시험하기'; }
+    };
+  }
+})();
 </script>
 </body>
 </html>
