@@ -108,10 +108,12 @@ var PN = (function () {
   function reg() { return can ? navigator.serviceWorker.getRegistration('./') : Promise.resolve(null); }
   function sub() { return reg().then(function (r) { return r ? r.pushManager.getSubscription() : null; }); }
   function same(s, k) { var b = s.options && s.options.applicationServerKey; return !b || btoa(String.fromCharCode.apply(null, new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') === k; }
+  function b64(s, n) { var b = s.getKey && s.getKey(n); return b ? btoa(String.fromCharCode.apply(null, new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') : ''; }
+  function on1(s) { return { st: 'on', e: s.endpoint, p: b64(s, 'p256dh'), a: b64(s, 'auth') }; }
   function state(k) {
     if (!can) return Promise.resolve({ st: 'no' });
     if (Notification.permission === 'denied') return Promise.resolve({ st: 'blocked' });
-    return sub().then(function (s) { return s && same(s, k) && Notification.permission === 'granted' ? { st: 'on', e: s.endpoint } : { st: 'off' }; }).catch(function () { return { st: 'off' }; });
+    return sub().then(function (s) { return s && same(s, k) && Notification.permission === 'granted' ? on1(s) : { st: 'off' }; }).catch(function () { return { st: 'off' }; });
   }
   function note(k, v) { return caches.open('dagom-push').then(function (c) { return c.put(k, new Response(String(v))); }); }
   async function on(k, t) {
@@ -121,32 +123,40 @@ var PN = (function () {
     var s = await r.pushManager.getSubscription(); if (s && !same(s, k)) { await s.unsubscribe(); s = null; }
     if (!s) s = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: k });
     await note('start', location.href); await note('on', Date.now());
-    return { st: 'on', e: s.endpoint };
+    return on1(s);
   }
   function ask(k, t, done) {
     var old = document.getElementById('pn'); if (old) old.remove();
     var d = document.createElement('div'); d.id = 'pn'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'pnh');
     d.innerHTML = '<div><h2 id="pnh">휴대폰으로 알림을 받을까요?</h2><p></p><button id="pngo">알림 받기</button><button id="pnx">나중에</button></div>';
     var p = d.querySelector('p'), go = d.querySelector('#pngo');
-    p.textContent = (t ? '학생이 플래너를 쓰면' : '선생님이 플래너를 확인하면') + ' 앱을 닫아 두어도 알려 드려요. 이름과 내용은 보이지 않아요.';
+    p.textContent = t ? '학생이 플래너를 쓰거나 채점을 마치면 알림을 받을 수 있어요.' : '선생님의 플래너 확인 알림이나 숙제 등록 알림 등을 받을 수 있어요.';
     document.body.append(d); go.focus();
-    var close = function () { d.remove(); };
+    var close = function () { d.remove(); done('closed', {}); };
     d.querySelector('#pnx').onclick = close; d.onclick = function (e) { if (e.target === d) close(); }; d.onkeydown = function (e) { if (e.key === 'Escape') close(); };
     go.onclick = function () {
       go.disabled = true; go.textContent = '켜는 중…';
       on(k, t).then(function (r) {
-        if (r.st === 'on') { close(); return done('on', r); }
+        if (r.st === 'on') { done('on', r); return close(); }
         done('state', r); go.disabled = false; go.textContent = '알림 받기';
         p.textContent = r.st === 'blocked' ? '알림이 막혀 있어요. 휴대폰의 설정 → 알림 → ' + document.title + '에서 알림을 허용한 뒤 다시 눌러 주세요.' : '알림을 허용해야 받을 수 있어요. 다시 눌러 주세요.';
       }).catch(function (e) { go.disabled = false; go.textContent = '다시 해 보기'; p.textContent = '알림을 켜지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요. (' + e.name + ')'; });
     };
   }
   return function (d, w, o) {
-    var k = d.k, tell = function (what, r) { w.postMessage({ dagomPushed: what, st: r.st, e: r.e || '' }, o); };
+    var k = d.k, tell = function (what, r) { w.postMessage({ dagomPushed: what, st: r.st, e: r.e || '', p: r.p || '', a: r.a || '' }, o); };
     if (!/^[\w-]{80,100}$/.test(k)) return;
     if (d.dagomPush === 'state') state(k).then(function (r) { tell('state', r); });
     if (d.dagomPush === 'off') sub().then(function (s) { return s && s.unsubscribe(); }).catch(function () {}).then(function () { return state(k); }).then(function (r) { tell('state', r); });
     if (d.dagomPush === 'ask' && can) ask(k, d.r === 't', tell);
+    // 저절로 물어보는 것은 홈 화면 앱에서 한 번뿐이다. 닫으면 다시 묻지 않는다
+    if (d.dagomPush === 'auto' && can && standalone) state(k).then(function (r) {
+      var old = true; try { old = localStorage.getItem(slot + '-pn'); if (r.st === 'off' && !old) localStorage.setItem(slot + '-pn', '1'); } catch (e) {}
+      if (r.st !== 'off' || old) return tell('pass', r);
+      tell('asking', r);
+      // 시작 화면이 다 걷힌 다음에 띄운다
+      (function wait() { if (!document.getElementById('sp').hidden) return setTimeout(wait, 150); ask(k, d.r === 't', tell); })();
+    }); else if (d.dagomPush === 'auto') tell('pass', { st: can ? 'off' : 'no' });
   };
 })();
 // 구글 Apps Script 주소가 아니면 띄우지 않는다.

@@ -7,7 +7,8 @@ self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });
 self.addEventListener('push', function (e) {
   e.waitUntil(memo('on').then(function (t) {
-    var first = t && Date.now() - t < 120000, body = first ? '알림이 켜졌어요. 이렇게 알려 드릴게요.' : T ? '학생이 플래너를 썼어요.' : '선생님이 플래너를 확인했어요.';
+    var first = t && Date.now() - t < 120000, got = ''; try { got = String(e.data.json().b || ''); } catch (x) {} // 문구가 없으면 기본 문구를 띄운다
+    var body = got ? got : first ? '알림이 켜졌어요. 이렇게 알려 드릴게요.' : T ? '학생이 플래너를 썼어요.' : '선생님이 플래너를 확인했어요.';
     return self.registration.showNotification(T ? 'DagomT' : 'Dagom', { body: body, icon: T ? 'logo-t-180.png' : 'logo-180.png', tag: first ? 'dagom-first' : 'dagom', renotify: true }).then(function () { if (first) return forget('on'); });
   }));
 });
