@@ -152,8 +152,13 @@ if (!moving && /^(?:a\/)?(?:[\w-][\w.-]*\/)*s\/[\w-]+\/exec$/.test(app)) {
 /* 알림 시험: 홈 화면 앱의 시작 화면에서 로고를 세 번 누르면 열린다. 이미 추가한 아이콘에서 알림이 되는지 알아보는 용도다.
    결과는 이 화면에만 보이고 어디에도 보내지 않는다. 시험이 끝나면 받은 알림 주소도 지운다. */
 if (standalone) (function () {
-  var n = 0, mark = document.querySelector('.sp-mark'); mark.style.pointerEvents = 'auto';
-  mark.addEventListener('click', function () { if (++n === 3) show(); });
+  // 한 번 누르면 시작 화면이 4초 더 기다린다. 앱이 빨리 열려도 세 번 누를 시간이 있다.
+  var n = 0, off = splashOff, hold = 0, wait = null;
+  splashOff = function (h) { var left = hold - Date.now(); if (left > 0) { clearTimeout(wait); wait = setTimeout(function () { splashOff(h); }, left); } else off(h); };
+  document.querySelectorAll('.sp-mark,.sp-name').forEach(function (m) {
+    m.style.pointerEvents = 'auto'; m.style.touchAction = 'manipulation';
+    m.addEventListener('pointerdown', function () { if (document.getElementById('nt')) return; hold = Date.now() + 4000; if (++n >= 3) show(); else if (n === 2) document.getElementById('spt').textContent = '한 번 더 누르면 알림 시험이 열려요'; });
+  });
   function show() {
     var d = document.createElement('div'); d.id = 'nt'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', '알림 시험');
     d.innerHTML = '<h1>알림 시험</h1><p>앱을 지우지 않고도 알림이 되는지 알아봐요.</p><ul></ul><button id="ntgo">시험 알림 받기</button><button id="ntx">닫기</button>';
