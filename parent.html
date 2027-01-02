@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>다곰 학부모</title>
+<meta name="application-name" content="다곰 학부모">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<!-- 아래 네 줄이 아이폰에서 '진짜 앱'처럼 보이게 하는 부분: 주소창 숨기기, 이름, 아이콘 -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="다곰 학부모">
+<link rel="apple-touch-icon" sizes="180x180" href="logo-180.png">
+<link rel="icon" type="image/png" sizes="512x512" href="logo-512.png">
+<link rel="icon" type="image/png" sizes="180x180" href="logo-180.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17131a);--fg:light-dark(#1c1a20,#f4eef2);--sub:light-dark(#655d68,#b5a9b4);--omr:light-dark(#fdeef3,#2a1b24);--rose:light-dark(#c2185b,#ff7fae);--heart:light-dark(#ff5c8d,#ff7fae)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-color=red]{--rose:light-dark(#c62828,#ff8a80);--omr:light-dark(#fdeeed,#2c1a19);--bg:light-dark(#fff,#181313);--heart:light-dark(#f4453c,#ff7a70)}
+:root[data-color=orange]{--rose:light-dark(#b34700,#ffa45c);--omr:light-dark(#fff1e4,#2a1e14);--bg:light-dark(#fff,#171411);--heart:light-dark(#ff8a34,#ffa45c)}
+:root[data-color=green]{--rose:light-dark(#1f7044,#74d19b);--omr:light-dark(#eaf6ee,#17251c);--bg:light-dark(#fff,#111613);--heart:light-dark(#3dbb77,#74d19b)}
+:root[data-color=blue]{--rose:light-dark(#1a5fc0,#82b4ff);--omr:light-dark(#ebf3fe,#172131);--bg:light-dark(#fff,#11141a);--heart:light-dark(#4a94ff,#82b4ff)}
+:root[data-color=violet]{--rose:light-dark(#6a3cc4,#bb9cff);--omr:light-dark(#f3eefd,#211a30);--bg:light-dark(#fff,#141118);--heart:light-dark(#9a6bff,#bb9cff)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 -apple-system,"Apple SD Gothic Neo",sans-serif}
+body{display:flex;flex-direction:column;height:100dvh;padding:env(safe-area-inset-top) 0 0}
+/* 아래 여백은 앱과 안내 띠가 각자 둔다. 여기서도 두면 두 번 겹쳐서 아래 메뉴가 떠 보인다 */
+iframe{flex:1;width:100%;border:0;min-height:0}
+#tip{display:flex;gap:12px;align-items:center;background:var(--omr);padding:12px 16px max(12px,env(safe-area-inset-bottom))}
+#tip img{width:52px;height:52px;border-radius:12px;flex:none}
+#tip p{margin:0;flex:1}
+#tip button{font:inherit;font-weight:700;color:var(--rose);background:none;border:0;padding:10px;min-height:44px;flex:none}
+#tip #tipgo{background:var(--rose);color:light-dark(#fff,#17131a);border-radius:12px;padding:10px 14px}
+#tip.go{flex-wrap:wrap}#tip.go p{flex:1 1 calc(100% - 64px)}#tip.go #tipgo{flex:1}#tip.and p{word-break:keep-all}
+#msg{padding:32px 20px;max-width:560px;margin:auto}
+[hidden]{display:none!important}
+/* ---------- 시작 화면: 앱을 불러오는 동안 로고를 보여 준다 ---------- */
+#sp{position:fixed;inset:0;z-index:90;pointer-events:none;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 24px 8vh;transition:opacity .32s ease,transform .45s cubic-bezier(.4,0,.2,1)}
+#sp.sp-out{opacity:0;transform:scale(1.05)}#sp[hidden]{display:none}
+/* 로고: 학생은 Dagom(남색·파랑), 선생님은 DagomT(검정·초록). html에 is-t가 붙으면 선생님 로고로 바뀐다 */
+:root{--lg:light-dark(#0e1728,#eef3fb);--lw:light-dark(#1c2536,#eef3fb);--l1:#0164fd;--l2:#2461e9;--l3:#00d2f2;--l4:#08b5d2}
+:root.is-t{--lg:light-dark(#1d2427,#f1f5f3);--lw:light-dark(#1d2427,#f1f5f3);--l1:#e4a638;--l2:#d4ac35;--l3:#00a668;--l4:#e4a839}
+.lg-t,.is-t .lg-s{display:none!important}.is-t .lg-t{display:block!important}
+.sp-mark{width:min(38vw,170px,25vh);animation:sp-rise .7s cubic-bezier(.2,1.2,.4,1) both}.sp-mark svg{display:block;width:100%;overflow:visible}
+.sp-bar{transform-box:fill-box;transform-origin:50% 100%;animation:sp-grow 2.4s cubic-bezier(.3,.9,.3,1) infinite both}.sp-bar:nth-of-type(2){animation-delay:.16s}.sp-bar:nth-of-type(3){animation-delay:.32s}.sp-bar:nth-of-type(4){animation-delay:.48s}
+.sp-done .sp-bar{animation:none}.sp-done .sp-mark{animation:sp-hop .5s ease-in-out}
+.sp-name{height:clamp(46px,8vh,72px);max-width:76vw;margin-top:22px;overflow:visible;clip-path:inset(-10% 100% -10% -5%);animation:sp-write .7s cubic-bezier(.4,.1,.3,1) .25s forwards}
+.sp-text{margin:20px 0 0;color:var(--sub);font-size:16px;min-height:1.5em;text-align:center}
+.hat,.scarf{display:none}.xmas .hat,.jan .scarf{display:inline}
+.sp-dots i{font-style:normal;animation:dot2 1.5s step-end infinite}.sp-dots i+i{animation-name:dot3}
+@keyframes dot2{0%{opacity:0}33.33%,100%{opacity:1}}@keyframes dot3{0%{opacity:0}66.66%,100%{opacity:1}}
+@keyframes sp-write{to{clip-path:inset(-10% -5% -10% -5%)}}
+@keyframes sp-rise{from{opacity:0;transform:translateY(16px) scale(.94)}}@keyframes sp-grow{0%{transform:scaleY(.12)}40%,80%{transform:none}100%{transform:scaleY(.12)}}
+@keyframes sp-hop{35%{transform:translateY(-12px)}70%{transform:scale(1.02,.98)}}
+@media(prefers-reduced-motion:reduce){.sp-mark,.sp-bar{animation:none!important}.sp-name{animation:none;clip-path:none}#sp{transform:none!important}}
+@media(max-height:480px){.sp-mark{width:22vh}.sp-name{margin-top:10px}.sp-text{margin-top:8px}}
+#pn{position:fixed;inset:0;z-index:95;background:rgb(0 0 0/.45);display:flex;align-items:flex-end;justify-content:center}#pn>div{width:100%;max-width:480px;background:var(--bg);border-radius:22px 22px 0 0;padding:26px 24px max(20px,env(safe-area-inset-bottom));animation:pn-up .28s cubic-bezier(.2,.8,.2,1)}#pn h2{font-size:21px;line-height:1.35;margin:0 0 8px}#pn p{margin:0 0 20px;color:var(--sub);word-break:keep-all}#pn button{display:block;width:100%;min-height:52px;border:0;border-radius:14px;background:none;color:var(--sub);font:inherit;font-weight:700}#pn #pngo{background:var(--rose);color:light-dark(#fff,#17131a);margin-bottom:4px}#pn button:focus-visible{outline:3px solid var(--rose);outline-offset:2px}@keyframes pn-up{from{transform:translateY(100%)}}@media(min-width:600px){#pn{align-items:center}#pn>div{border-radius:22px}}@media(prefers-reduced-motion:reduce){#pn>div{animation:none}}
+#spre{pointer-events:auto;margin-top:18px;min-height:48px;padding:10px 24px;border:0;border-radius:14px;background:var(--rose);color:light-dark(#fff,#17131a);font:inherit;font-weight:700}
+</style>
+</head>
+<body>
+<script>if (Date.now() < Date.parse('2027-02-01T00:00:00+09:00')) document.documentElement.classList.add('winter', Date.now() < Date.parse('2027-01-01T00:00:00+09:00') ? 'xmas' : 'jan');</script>
+<div id="sp"><div class="sp-mark"><svg viewBox="0 0 383 412" aria-hidden="true"><path id="lgm" fill="var(--lg)" d="M20.5 383V166C20.5 148 23 130 28 120A177 177 0 0 1 313 72A186 186 0 0 1 382.5 216.5A194 194 0 0 1 188.5 411H48.5A28 28 0 0 1 20.5 383zM0 66a66 66 0 0 1 132 0a66 66 0 0 1-132 0zM40 66a26 26 0 0 0 52 0a26 26 0 0 0-52 0zM251 66a66 66 0 0 1 132 0a66 66 0 0 1-132 0zM291 66a26 26 0 0 0 52 0a26 26 0 0 0-52 0z"/><g id="lgb"><path class="sp-bar" fill="var(--l1)" d="M84 261H129V330H84Z"/><path class="sp-bar" fill="var(--l2)" d="M149 215H193V330H149Z"/><path class="sp-bar" fill="var(--l3)" d="M213 166H258V306A113 113 0 0 1 213 327Z"/><path class="sp-bar" fill="var(--l4)" d="M278 150A113 113 0 0 1 278 285Z"/></g></svg></div>
+<svg class="sp-name lg-s" viewBox="0 0 550 165" role="img" aria-label="Dagom"><path id="lgw" transform="scale(.5)" fill="var(--lw)" d="M498 323c-33-1-60-17-73-42c-4-8-6-6 22-16c13-4 13-4 16 0c11 15 28 23 48 20c27-2 40-20 40-52c0-12 0-12-7-6c-45 42-115 14-127-50c-15-85 70-147 127-93c7 7 7 7 8-5c0-11-3-10 22-10c18 0 19 0 20 1c1 1 2 172 0 182c-5 36-31 63-69 70c-6 1-9 1-18 2c-2 0-6 0-9-1zM284 254c-36-4-58-30-53-64c6-34 34-49 94-49c21 0 19 1 19-8c-2-34-50-44-63-13c-3 6-3 6-15 4c-4-1-11-2-16-2c-15-2-16-4-7-21c24-48 113-50 137-3c9 17 9 17 9 92c0 70 4 60-21 60c-24 0-22 1-22-8c0-11-1-11-8-5c-15 14-34 20-54 17zM699 254c-102-17-102-173 0-189c67-9 118 48 104 117c-10 48-56 79-104 72zM3 250c-1-2-2-240-1-244c1-3 0-2 45-2c50-1 57 0 72 3c55 12 89 56 90 117c2 68-38 117-103 125c-11 2-101 2-103 1zM834 249c-1-1-1-177 0-179c1-1 1-1 21-1c24 0 21-1 22 9c0 12 0 12 8 5c27-27 71-24 91 6c3 5 4 5 8 0c35-44 100-27 111 27c2 8 2 133 0 134c-1 1-42 1-43-1c-1-1-1-9-1-53c0-53 0-61-2-67c-7-27-41-32-55-7c-6 10-6 7-6 70c0 57 0 57-1 58c-2 1-42 1-44 0c-1-1-1-1-1-59c0-64 0-60-5-69c-11-23-43-21-54 3c-4 8-4 4-4 67c-1 57-1 57-2 58c-1 1-41 1-43-1zM309 219c22-3 34-16 35-39c0-10 2-9-19-9c-30 1-41 4-46 16c-9 18 6 35 30 32zM726 212c22-6 35-30 33-58c-5-62-80-66-90-5c-6 42 23 74 57 63zM513 207c54-8 51-96-3-102c-55-6-67 91-13 101c2 1 3 1 4 1c2 1 9 0 12 0zM95 206c46-5 72-41 65-91c-6-47-32-68-87-68c-21 0-22 0-23 3c-1 3 0 154 1 156c2 1 34 2 44 0z"/></svg>
+<svg class="sp-name lg-t" viewBox="0 0 648 165" role="img" aria-label="DagomT"><use href="#lgw"/><path id="lgt" fill="var(--l3)" d="M553 1.8H646.8V23.5H611.8V125.2H587.8V23.5H553Z"/></svg>
+<p class="sp-text" role="status"><span id="spt">불러오는 중이에요</span><span class="sp-dots" aria-hidden="true">.<i>.</i><i>.</i></span></p><button id="spre" hidden>다시 불러오기</button></div>
+<div id="msg" hidden><h1>전용 링크로 열어 주세요</h1><p>선생님이 보내 준 링크를 그대로 눌러야 열려요. 홈 화면 아이콘으로 열었는데 이 화면이 나오면, 링크를 다시 열고 홈 화면에 새로 추가해 주세요.</p></div>
+<div id="tip" hidden><img src="logo-180.png" alt="Dagom 로고"><p><b>공유</b> 버튼 → <b>홈 화면에 추가</b> → <b>추가</b>를 누르면 앱처럼 쓸 수 있어요.</p><button id="tipgo" hidden></button><button id="x">닫기</button></div>
+<script>
+// 시작 화면 걷기: 다 불러왔으면(happy) 막대를 다 채우고 한 번 폴짝 뛴 다음, 아니면 바로 사라진다
+var spGone = false;
+function splashOff(happy) {
+  if (spGone) return; spGone = true;
+  var sp = document.getElementById('sp');
+  if (sp.hidden) return;
+  if (happy) sp.classList.add('sp-done');
+  setTimeout(function () { sp.classList.add('sp-out'); }, happy ? 420 : 0);
+  setTimeout(function () { sp.hidden = true; }, happy ? 900 : 480);
+}
+setTimeout(function () { if (!spGone) document.getElementById('spt').textContent = '조금만 더 기다려 주세요'; }, 9000);
+// 이 페이지는 '액자'다. 링크에 적힌 앱 주소(app)와 학생 코드(key)를 읽어 진짜 앱을 안에 띄운다.
+// 학생 코드나 기록은 이 파일에 들어 있지 않다.
+// 갤럭시 같은 안드로이드 기기인지 본다. 태블릿은 컴퓨터인 척할 때가 있어서 손가락 터치가 되는 리눅스도 안드로이드로 본다.
+var UA = navigator.userAgent, ROLE = 'parent', android = /Android/i.test(UA) || /Linux/.test(UA) && !/CrOS/.test(UA) && navigator.maxTouchPoints > 0;
+// 안드로이드의 앱 아이콘은 늘 같은 주소(?home)로 열린다. 추가할 때 이 기기에 적어 둔 전용 링크로 바꿔 준다.
+var home = 'dagom-home-' + ROLE, back = '';
+if (android && /[?&]home\b/.test(location.search)) { try { back = localStorage.getItem(home) || ''; } catch (e) {} if (/^\?/.test(back) && !/[?&]home\b/.test(back)) history.replaceState(null, '', location.pathname + back); }
+var q = new URLSearchParams(location.search), app = q.get('app') || '', key = (q.get('key') || '').replace(/[^A-Za-z0-9]/g, '');
+// 지난번에 고른 테마 색을 이 기기에서 읽어 바로 칠한다. 코드가 다르면 따로 적어 둔다(코드 자체는 적지 않는다).
+var root = document.documentElement, slot = 0;
+for (var i = 0, t = app + key; i < t.length; i++) slot = (slot * 31 + t.charCodeAt(i)) >>> 0;
+slot = 'dagom-look-' + slot;
+function paint(l) {
+  if (!l || !/^(pink|red|orange|green|blue|violet)$/.test(l.c) || !/^(auto|light|dark)$/.test(l.m)) return false;
+  root.dataset.color = l.c;
+  if (l.m === 'auto') delete root.dataset.theme; else root.dataset.theme = l.m;
+  return true;
+}
+try { paint(JSON.parse(localStorage.getItem(slot))); } catch (e) {}
+// 홈 화면에 추가할 때 쓰이는 이름과 아이콘은 페이지마다 하나로 정해져 있다.
+// 그래서 학생용(index.html), 선생님용(teacher.html), 학부모용(parent.html)을 따로 두고, 역할에 맞는 페이지로 옮겨 준다.
+var standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches, moving = false;
+// 안드로이드에서만 '앱 설명서'(manifest)를 붙인다. 아이폰은 이 파일이 있으면 전용 링크를 잊어버리므로 붙이지 않는다.
+var ready = false;
+function appReady() {
+  if (ready || !android || standalone || !key || !app) return;
+  ready = true;
+  try { localStorage.setItem(home, location.search); if (localStorage.getItem(home) !== location.search) return; } catch (e) { return; }
+  var l = document.createElement('link'); l.rel = 'manifest'; l.href = ROLE + '.webmanifest'; document.head.append(l);
+}
+// 안드로이드에서 쓰는 브라우저에 맞춰 안내 띠의 글과 버튼을 바꾼다
+function androidTip() {
+  var p = document.querySelector('#tip p'), go = document.getElementById('tipgo'), offer = null, name = document.title;
+  var say = function (h, b, f) { p.innerHTML = h; go.hidden = !b; document.getElementById('tip').className = b ? 'and go' : 'and'; go.textContent = b || ''; go.onclick = f || null; };
+  var steps = function () {
+    say(/SamsungBrowser/i.test(UA) ? '<b>≡ 메뉴</b> → <b>현재 페이지 추가</b> → <b>홈 화면</b> → <b>추가</b>를 누르면 앱처럼 쓸 수 있어요.'
+      : '오른쪽 위 <b>⋮</b> → <b>홈 화면에 추가</b> → <b>설치</b>를 누르면 앱처럼 쓸 수 있어요.');
+  };
+  // 카카오톡 같은 앱 안에서 열면 홈 화면에 추가할 수 없다. 먼저 휴대폰의 브라우저로 옮긴다
+  if (/KAKAOTALK/i.test(UA) || /NAVER\(inapp|Instagram|FBAN|FBAV|; wv\)| Line\//i.test(UA)) return say((/KAKAOTALK/i.test(UA) ? '카카오톡' : '이 앱') + ' 안에서는 홈 화면에 추가할 수 없어요. 먼저 브라우저로 열어 주세요.', '브라우저로 열기', function () {
+    location.href = /KAKAOTALK/i.test(UA) ? 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href) : 'intent://' + location.host + location.pathname + location.search + '#Intent;scheme=https;end';
+  });
+  steps();
+  // 브라우저가 '바로 설치할 수 있다'고 알려 주면 메뉴를 찾을 필요 없이 버튼 하나로 끝낸다
+  addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); offer = e;
+    say('홈 화면에 추가하면 앱처럼 쓸 수 있어요.', '앱으로 추가', function () { if (!offer) return; var o = offer; offer = null; o.prompt(); o.userChoice.then(function (r) { if (r.outcome !== 'accepted') steps(); }); });
+  });
+  addEventListener('appinstalled', function () { tipDone(); say('추가했어요! 이제 홈 화면의 <b>' + name + '</b> 아이콘으로 열어 주세요.'); });
+}
+function toRole(r) {
+  if (!/^(student|teacher|parent)$/.test(r)) return;
+  try { localStorage.setItem(slot + '-role', r); } catch (e) {}
+  if (r === ROLE) appReady();
+  // 이미 홈 화면 앱으로 연 경우와, 코드를 직접 쳐서 들어온 경우에는 옮기지 않는다(코드를 또 치지 않게).
+  if (r === ROLE || !key || standalone || moving) return;
+  moving = true; location.replace((r === 'student' ? './' : r + '.html') + location.search);
+}
+// 설치 안내를 확인했는지 이 기기에 적어 둔다. 닫거나 앱을 추가하면 확인한 것이다.
+// 전에는 갤럭시에도 아이폰 방법이 떴으므로, 갤럭시는 예전에 왔던 사람도 새 안내를 다시 본다(칸 이름을 따로 쓴다).
+// 아이폰은 예전에 온 적이 있으면(역할이 적혀 있으면) 이미 본 것으로 친다.
+var tipKey = slot + (android ? '-tip-android' : '-tip'), tipSeen = false;
+function tipDone() { tipSeen = true; try { localStorage.setItem(tipKey, 'seen'); } catch (e) {} }
+try {
+  var was = localStorage.getItem(tipKey);
+  if (!was) { was = !android && localStorage.getItem(slot + '-role') ? 'seen' : 'new'; localStorage.setItem(tipKey, was); }
+  tipSeen = was === 'seen';
+} catch (e) {}
+try { toRole(localStorage.getItem(slot + '-role')); } catch (e) {}
+/* 휴대폰 알림: 앱(액자 안)이 부탁하면 여기서 허락을 받고 알림 주소를 앱에 돌려준다. 주소는 앱에만 보낸다. */
+var PN = (function () {
+  var can = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && 'caches' in window;
+  function reg() { return can ? navigator.serviceWorker.getRegistration('./') : Promise.resolve(null); }
+  function sub() { return reg().then(function (r) { return r ? r.pushManager.getSubscription() : null; }); }
+  function same(s, k) { var b = s.options && s.options.applicationServerKey; return !b || btoa(String.fromCharCode.apply(null, new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') === k; }
+  function b64(s, n) { var b = s.getKey && s.getKey(n); return b ? btoa(String.fromCharCode.apply(null, new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') : ''; }
+  function on1(s) { return { st: 'on', e: s.endpoint, p: b64(s, 'p256dh'), a: b64(s, 'auth') }; }
+  function state(k) {
+    if (!can) return Promise.resolve({ st: 'no' });
+    if (Notification.permission === 'denied') return Promise.resolve({ st: 'blocked' });
+    return sub().then(function (s) { return s && same(s, k) && Notification.permission === 'granted' ? on1(s) : { st: 'off' }; }).catch(function () { return { st: 'off' }; });
+  }
+  function note(k, v) { return caches.open('dagom-push').then(function (c) { return c.put(k, new Response(String(v))); }); }
+  async function on(k, t) {
+    if (await Notification.requestPermission() !== 'granted') return state(k);
+    var r = await navigator.serviceWorker.register(t === 't' || t === 'p' ? 'sw.js?r=' + t : 'sw.js'); await navigator.serviceWorker.ready;
+    r = await navigator.serviceWorker.getRegistration('./') || r;
+    var s = await r.pushManager.getSubscription(); if (s && !same(s, k)) { await s.unsubscribe(); s = null; }
+    if (!s) s = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: k });
+    await note('start', location.href); await note('on', Date.now());
+    return on1(s);
+  }
+  function ask(k, t, done) {
+    var old = document.getElementById('pn'); if (old) old.remove();
+    var d = document.createElement('div'); d.id = 'pn'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'pnh');
+    d.innerHTML = '<div><h2 id="pnh">휴대폰으로 알림을 받을까요?</h2><p></p><button id="pngo">알림 받기</button><button id="pnx">나중에</button></div>';
+    var p = d.querySelector('p'), go = d.querySelector('#pngo');
+    p.textContent = t === 't' ? '학생이 플래너를 쓰거나 채점을 마치면 알림을 받을 수 있어요.' : t === 'p' ? '새 과제나 시험 점수가 올라오면 알림을 받을 수 있어요.' : '선생님의 플래너 확인 알림이나 숙제 등록 알림 등을 받을 수 있어요.';
+    document.body.append(d); go.focus();
+    var close = function () { d.remove(); done('closed', {}); };
+    d.querySelector('#pnx').onclick = close; d.onclick = function (e) { if (e.target === d) close(); }; d.onkeydown = function (e) { if (e.key === 'Escape') close(); };
+    go.onclick = function () {
+      go.disabled = true; go.textContent = '켜는 중…';
+      on(k, t).then(function (r) {
+        if (r.st === 'on') { done('on', r); return close(); }
+        done('state', r); go.disabled = false; go.textContent = '알림 받기';
+        p.textContent = r.st === 'blocked' ? '알림이 막혀 있어요. 휴대폰의 설정 → 알림 → ' + document.title + '에서 알림을 허용한 뒤 다시 눌러 주세요.' : '알림을 허용해야 받을 수 있어요. 다시 눌러 주세요.';
+      }).catch(function (e) { go.disabled = false; go.textContent = '다시 해 보기'; p.textContent = '알림을 켜지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요. (' + e.name + ')'; });
+    };
+  }
+  return function (d, w, o) {
+    var k = d.k, tell = function (what, r) { w.postMessage({ dagomPushed: what, st: r.st, e: r.e || '', p: r.p || '', a: r.a || '' }, o); };
+    if (!/^[\w-]{80,100}$/.test(k)) return;
+    if (d.dagomPush === 'state') state(k).then(function (r) { tell('state', r); });
+    if (d.dagomPush === 'off') sub().then(function (s) { return s && s.unsubscribe(); }).catch(function () {}).then(function () { return state(k); }).then(function (r) { tell('state', r); });
+    if (d.dagomPush === 'ask' && can) ask(k, d.r, tell);
+    // 저절로 물어보는 것은 홈 화면 앱에서 한 번뿐이다. 닫으면 다시 묻지 않는다
+    if (d.dagomPush === 'auto' && can && standalone) state(k).then(function (r) {
+      var old = true; try { old = localStorage.getItem(slot + '-pn'); if (r.st === 'off' && !old) localStorage.setItem(slot + '-pn', '1'); } catch (e) {}
+      if (r.st !== 'off' || old) return tell('pass', r);
+      tell('asking', r);
+      // 시작 화면이 다 걷힌 다음에 띄운다
+      (function wait() { if (!document.getElementById('sp').hidden) return setTimeout(wait, 150); ask(k, d.r, tell); })();
+    }); else if (d.dagomPush === 'auto') tell('pass', { st: can ? 'off' : 'no' });
+  };
+})();
+// 구글 Apps Script 주소가 아니면 띄우지 않는다.
+if (!moving && /^(?:a\/)?(?:[\w-][\w.-]*\/)*s\/[\w-]+\/exec$/.test(app)) {
+  var f, tries = 0, alive = false, readyYet = false, last = '';
+  // 앱을 안에 띄운다. 15초가 지나도 앱에서 아무 소식이 없으면 한 번은 저절로 다시 띄우고,
+  // 그래도 안 되면 다시 불러오는 버튼을 보여 준다. 아이폰이 받다가 멈춰도 앱을 지웠다 다시 깔 필요가 없다.
+  var open = function () {
+  tries++;
+  if (f) f.remove();
+  f = document.createElement('iframe');
+  f.title = '다곰'; f.allow = 'clipboard-write'; f.referrerPolicy = 'no-referrer';
+  // 한 브라우저에 구글 계정이 여러 개면 구글이 '파일을 열 수 없음'을 띄울 때가 있다.
+  // 그래서 로그인 정보 없이 앱을 연다(크롬, 엣지에서만 쓰이고 다른 브라우저는 이 줄을 무시한다).
+  f.credentialless = true;
+  f.src = 'https://script.google.com/' + app + '?home=2' + (key ? '&key=' + key : '');
+  document.body.insertBefore(f, document.getElementById('tip'));
+  };
+  var again = function () { if (!spGone && !readyYet) { document.getElementById('spt').textContent = '연결이 잘 안 되고 있어요'; document.getElementById('spre').hidden = false; } };
+  open();
+  setTimeout(function () { if (!alive && !spGone) open(); }, 15000);
+  setTimeout(again, 27000);
+  document.getElementById('spre').onclick = function () { location.reload(); };
+  // 이미 홈 화면 앱으로 열었으면 안내를 숨긴다.
+  var tip = document.getElementById('tip');
+  if (android) androidTip();
+  tip.hidden = standalone || tipSeen;
+  // 앱에서 고른 테마의 바탕색을 받아 아이폰 맨 위(시계)와 맨 아래 여백에도 칠한다.
+  // 앱이 살아 있는데 준비됐다는 소식만 못 받았으면 시작 화면이 앱을 가리지 않게 걷는다.
+  setTimeout(function () { if (alive) splashOff(false); }, 60000);
+  // 뒤로 가기: 앱이 안쪽 화면에 들어가면 여기에 발자국을 남기고, 뒤로 가면 앱에 알려 준다
+  // 아이폰·아이패드의 홈 화면 앱에서는 남기지 않는다. 남기면 아이폰이 자기 방식으로 화면을 한 번 더 넘기고, 그 뒤 화면이 멈춘 듯 보인다. 거기서는 앱이 밀기를 직접 처리한다.
+  var inside = null, homeApp = navigator.standalone === true && navigator.maxTouchPoints > 0;
+  try { history.replaceState(null, ''); } catch (e) {}
+  addEventListener('popstate', function (e) { if (inside) inside.w.postMessage({ dagomPop: e.state && e.state.dagom ? 1 : 0 }, inside.o); });
+  addEventListener('message', function (e) {
+    if (!/\.googleusercontent\.com$/.test(e.origin) || !e.data) return;
+    alive = true;
+    if (e.data.dagomNav) { if (homeApp) return; inside = { w: e.source, o: e.origin }; if (e.data.dagomNav === 'push') history.pushState({ dagom: 1 }, ''); else if (history.state && history.state.dagom) history.back(); return; }
+    if (e.data.dagomPush) return PN(e.data, e.source, e.origin);
+    if (e.data.dagomRole) toRole(e.data.dagomRole);
+    if (moving) return;
+    var c = e.data.odapBg, l = e.data.dagomLook;
+    if (paint(l)) try { localStorage.setItem(slot, JSON.stringify({ c: l.c, m: l.m })); } catch (x) {}
+    if (e.data.dagomReady) readyYet = true, splashOff(e.data.dagomReady === 1);
+    if (/^rgb\(\d+, \d+, \d+\)$/.test(c)) last = c;
+    // 시작 화면이 떠 있는 동안에는 적어 둔 색을 지킨다. 앱이 색을 알기 전에 보내는 기본 색은 쓰지 않는다.
+    if (spGone && last) root.style.setProperty('--bg', last);
+  });
+  document.getElementById('x').onclick = function () { tip.hidden = true; tipDone(); };
+} else if (!moving) { document.getElementById('sp').hidden = true; document.getElementById('msg').hidden = false; }
+</script>
+</body>
+</html>

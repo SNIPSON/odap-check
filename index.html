@@ -99,7 +99,7 @@ function paint(l) {
 }
 try { paint(JSON.parse(localStorage.getItem(slot))); } catch (e) {}
 // 홈 화면에 추가할 때 쓰이는 이름과 아이콘은 페이지마다 하나로 정해져 있다.
-// 그래서 학생용(index.html)과 선생님용(teacher.html)을 따로 두고, 역할에 맞는 페이지로 옮겨 준다.
+// 그래서 학생용(index.html), 선생님용(teacher.html), 학부모용(parent.html)을 따로 두고, 역할에 맞는 페이지로 옮겨 준다.
 var standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches, moving = false;
 // 안드로이드에서만 '앱 설명서'(manifest)를 붙인다. 아이폰은 이 파일이 있으면 전용 링크를 잊어버리므로 붙이지 않는다.
 var ready = false;
@@ -130,12 +130,12 @@ function androidTip() {
   addEventListener('appinstalled', function () { tipDone(); say('추가했어요! 이제 홈 화면의 <b>' + name + '</b> 아이콘으로 열어 주세요.'); });
 }
 function toRole(r) {
-  if (!/^(student|teacher)$/.test(r)) return;
+  if (!/^(student|teacher|parent)$/.test(r)) return;
   try { localStorage.setItem(slot + '-role', r); } catch (e) {}
   if (r === ROLE) appReady();
   // 이미 홈 화면 앱으로 연 경우와, 코드를 직접 쳐서 들어온 경우에는 옮기지 않는다(코드를 또 치지 않게).
   if (r === ROLE || !key || standalone || moving) return;
-  moving = true; location.replace((r === 'teacher' ? 'teacher.html' : './') + location.search);
+  moving = true; location.replace((r === 'student' ? './' : r + '.html') + location.search);
 }
 // 설치 안내를 확인했는지 이 기기에 적어 둔다. 닫거나 앱을 추가하면 확인한 것이다.
 // 전에는 갤럭시에도 아이폰 방법이 떴으므로, 갤럭시는 예전에 왔던 사람도 새 안내를 다시 본다(칸 이름을 따로 쓴다).
@@ -164,7 +164,7 @@ var PN = (function () {
   function note(k, v) { return caches.open('dagom-push').then(function (c) { return c.put(k, new Response(String(v))); }); }
   async function on(k, t) {
     if (await Notification.requestPermission() !== 'granted') return state(k);
-    var r = await navigator.serviceWorker.register(t ? 'sw.js?r=t' : 'sw.js'); await navigator.serviceWorker.ready;
+    var r = await navigator.serviceWorker.register(t === 't' || t === 'p' ? 'sw.js?r=' + t : 'sw.js'); await navigator.serviceWorker.ready;
     r = await navigator.serviceWorker.getRegistration('./') || r;
     var s = await r.pushManager.getSubscription(); if (s && !same(s, k)) { await s.unsubscribe(); s = null; }
     if (!s) s = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: k });
@@ -176,7 +176,7 @@ var PN = (function () {
     var d = document.createElement('div'); d.id = 'pn'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'pnh');
     d.innerHTML = '<div><h2 id="pnh">휴대폰으로 알림을 받을까요?</h2><p></p><button id="pngo">알림 받기</button><button id="pnx">나중에</button></div>';
     var p = d.querySelector('p'), go = d.querySelector('#pngo');
-    p.textContent = t ? '학생이 플래너를 쓰거나 채점을 마치면 알림을 받을 수 있어요.' : '선생님의 플래너 확인 알림이나 숙제 등록 알림 등을 받을 수 있어요.';
+    p.textContent = t === 't' ? '학생이 플래너를 쓰거나 채점을 마치면 알림을 받을 수 있어요.' : t === 'p' ? '새 과제나 시험 점수가 올라오면 알림을 받을 수 있어요.' : '선생님의 플래너 확인 알림이나 숙제 등록 알림 등을 받을 수 있어요.';
     document.body.append(d); go.focus();
     var close = function () { d.remove(); done('closed', {}); };
     d.querySelector('#pnx').onclick = close; d.onclick = function (e) { if (e.target === d) close(); }; d.onkeydown = function (e) { if (e.key === 'Escape') close(); };
@@ -194,14 +194,14 @@ var PN = (function () {
     if (!/^[\w-]{80,100}$/.test(k)) return;
     if (d.dagomPush === 'state') state(k).then(function (r) { tell('state', r); });
     if (d.dagomPush === 'off') sub().then(function (s) { return s && s.unsubscribe(); }).catch(function () {}).then(function () { return state(k); }).then(function (r) { tell('state', r); });
-    if (d.dagomPush === 'ask' && can) ask(k, d.r === 't', tell);
+    if (d.dagomPush === 'ask' && can) ask(k, d.r, tell);
     // 저절로 물어보는 것은 홈 화면 앱에서 한 번뿐이다. 닫으면 다시 묻지 않는다
     if (d.dagomPush === 'auto' && can && standalone) state(k).then(function (r) {
       var old = true; try { old = localStorage.getItem(slot + '-pn'); if (r.st === 'off' && !old) localStorage.setItem(slot + '-pn', '1'); } catch (e) {}
       if (r.st !== 'off' || old) return tell('pass', r);
       tell('asking', r);
       // 시작 화면이 다 걷힌 다음에 띄운다
-      (function wait() { if (!document.getElementById('sp').hidden) return setTimeout(wait, 150); ask(k, d.r === 't', tell); })();
+      (function wait() { if (!document.getElementById('sp').hidden) return setTimeout(wait, 150); ask(k, d.r, tell); })();
     }); else if (d.dagomPush === 'auto') tell('pass', { st: can ? 'off' : 'no' });
   };
 })();
